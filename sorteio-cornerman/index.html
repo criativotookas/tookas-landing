@@ -202,7 +202,6 @@ function aleatorio(max) {
   return a[0] % max;
 }
 
-const lento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function sortear() {
   const fora = new Set(sorteados.map(s => s.u));
@@ -217,7 +216,8 @@ function sortear() {
   const nome = $("nome");
   nome.className = "nome";
 
-  const passos = lento ? 1 : 34;
+  // o giro roda sempre (faz parte do sorteio); "reduzir movimento" so tira o pulo final
+  const passos = 34;
   let i = 0;
   function rodar() {
     if (i < passos - 1) {
