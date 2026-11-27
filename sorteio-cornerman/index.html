@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sorteio Tookas × Cornerman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: palco escuro único no centro (o rolo do sorteio), regras à esquerda, lista de chances embaixo */
+:root {
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --line: #2c2c2c;
+  --fg: #ffffff;
+  --muted: #9a9a9a;
+  --soft: #e0e0de;
+  --accent: #e12628;
+  --font-display: "Bebas Neue", "Oswald", Impact, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 8vw, 84px); line-height: .92; letter-spacing: .02em; margin: 6px 0 0; text-wrap: balance; }
+h1 .x { color: var(--accent); }
+.evento { color: var(--soft); font-size: 14px; display: grid; gap: 2px; text-align: right; }
+.evento b { font-weight: 600; color: var(--fg); }
+.numeros { display: flex; gap: 28px; flex-wrap: wrap; }
+.num { display: grid; }
+.num strong { font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.num span { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+.palco { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+.rolo-caixa { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 28px; display: grid; gap: 22px; }
+.rolo-rotulo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.etiqueta { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; color: var(--soft); }
+.etiqueta.vivo { border-color: var(--accent); color: var(--accent); }
+.rolo { min-height: 132px; display: grid; place-items: center; text-align: center; border-block: 1px solid var(--line); padding: 18px 8px; overflow: hidden; }
+.rolo .nome { font-family: var(--font-display); font-size: clamp(38px, 7vw, 72px); line-height: 1; letter-spacing: .03em; word-break: break-all; }
+.rolo .nome.vazio { color: var(--muted); font-size: clamp(28px, 4vw, 40px); }
+.rolo .nome.final { color: var(--accent); animation: pulso .5s ease-out; }
+@keyframes pulso { from { transform: scale(.92); } to { transform: scale(1); } }
+.comentario { color: var(--soft); font-size: 15px; text-align: center; min-height: 24px; overflow-wrap: anywhere; }
+.comentario .quando { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; font-family: var(--font-mono); }
+.botoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+button { font: inherit; height: 44px; box-sizing: border-box; margin: 0; padding: 0 22px; border-radius: 4px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-weight: 600; letter-spacing: .04em; cursor: pointer; }
+button.principal { background: var(--accent); border-color: var(--accent); }
+button:hover:not(:disabled) { filter: brightness(1.12); }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+button:disabled { opacity: .35; cursor: not-allowed; }
+
+.resultado { display: grid; gap: 10px; }
+.res-item { border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; display: grid; gap: 2px; }
+.res-item .pos { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.res-item .user { font-family: var(--font-display); font-size: 28px; line-height: 1.05; letter-spacing: .02em; overflow-wrap: anywhere; }
+.res-item.ganhador { border-color: var(--accent); }
+.res-item.ganhador .user { color: var(--accent); }
+.res-vazio { color: var(--muted); font-size: 13px; }
+aside h2, section h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; letter-spacing: .04em; margin: 0 0 10px; }
+.regras { font-size: 13px; color: var(--muted); display: grid; gap: 6px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.regras b { color: var(--soft); font-weight: 600; }
+
+.lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.part { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; min-width: 0; }
+.part span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.part .ch { font-family: var(--font-mono); font-size: 12px; color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
+.part.ganhou { border-color: var(--accent); color: var(--accent); }
+.part.ganhou .ch { color: var(--accent); }
+.rodape { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+
+@media (max-width: 760px) {
+  .palco { grid-template-columns: 1fr; }
+  .evento { text-align: left; }
+  .rolo-caixa { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .rolo .nome.final { animation: none; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Sorteio oficial · @tookasoficial</div>
+      <h1>Tookas <span class="x">×</span> Cornerman</h1>
+    </div>
+    <div class="evento">
+      <b>Seminário com João Miyao</b>
+      <span>Cornerman, São Paulo/SP · 29/11, das 10h às 13h</span>
+      <span>Prêmio: 2 ingressos (ganhador + acompanhante)</span>
+    </div>
+  </header>
+
+  <div class="numeros">
+    <div class="num"><strong id="n-chances">0</strong><span>chances válidas</span></div>
+    <div class="num"><strong id="n-perfis">0</strong><span>perfis participando</span></div>
+  </div>
+
+  <div class="palco">
+    <div class="rolo-caixa">
+      <div class="rolo-rotulo">
+        <span class="etiqueta" id="estado">Pronto para sortear</span>
+        <span class="rodape" id="vez">Sorteio do ganhador</span>
+      </div>
+      <div class="rolo" aria-live="polite">
+        <div class="nome vazio" id="nome">Quem leva os ingressos?</div>
+      </div>
+      <div class="comentario" id="coment"></div>
+      <div class="botoes">
+        <button class="principal" id="btn-sortear" type="button">Sortear ganhador</button>
+        <button id="btn-reiniciar" type="button" hidden>Recomeçar</button>
+      </div>
+    </div>
+
+    <aside>
+      <h2>Resultado</h2>
+      <div class="resultado" id="resultado">
+        <div class="res-vazio">Nenhum sorteado ainda.</div>
+      </div>
+      <div class="regras">
+        <span><b>Cada comentário com 3 perfis diferentes marcados vale 1 chance.</b> Quem comentou várias vezes tem várias chances.</span>
+        <span>Comentários com menos de 3 marcações e respostas sem marcação não entram.</span>
+        <span>O reserva é sorteado sem as chances do ganhador, para o caso de ele não responder o Direct em 24 horas.</span>
+      </div>
+    </aside>
+  </div>
+
+  <section>
+    <h2>Participantes</h2>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <div class="rodape" id="rodape"></div>
+</div>
+
+<script>
+const DADOS = [{"u": "ingriddirosso", "t": "@gabrielantu_ @mymyzok.br @marc0s_tel4", "h": "2026-11-27T13:28:12+0000"}, {"u": "donaioh_", "t": "@nandabelonatobjj @nellyfer_bjj @feliperibeirojj", "h": "2026-11-26T15:48:07+0000"}, {"u": "donaioh_", "t": "@••• @icas_ingrid @davi_bravin", "h": "2026-11-26T15:47:04+0000"}, {"u": "donaioh_", "t": "@yasminalbanoo @xingubjj @nanaaguiar", "h": "2026-11-26T15:45:59+0000"}, {"u": "laryssa_mfelix", "t": "@jcezanny_ @felipemiranda1jj @natalyahenrique", "h": "2026-11-26T12:07:18+0000"}, {"u": "oestevann", "t": "@alexandremarcianoseth @rafaa.lisboaa @marcos_santosolivei", "h": "2026-11-26T10:02:05+0000"}, {"u": "alexandremarcianoseth", "t": "@oestevann @flavio.neto.bjj @pastor_rodrigao", "h": "2026-11-26T10:00:24+0000"}, {"u": "gabrielpetersenbjj", "t": "@jiujitsubrasil22 @marcus.petersen.oliveira @ruotolobrothersjiujitsu", "h": "2026-11-26T02:23:09+0000"}, {"u": "___icaro09._", "t": "@feh_bjj6 @bolinho_bjj5 @thiagozampolo01 @marquiori.31", "h": "2026-11-26T01:50:19+0000"}, {"u": "alexia_rmq", "t": "@feh_bjj6 @bolinho_bjj5 @mirellabolinhabjj", "h": "2026-11-26T01:50:02+0000"}, {"u": "bolinho_bjj5", "t": "@lutchojj @fabio_milchevski @mirellabolinhabjj", "h": "2026-11-26T01:20:11+0000"}, {"u": "bolinho_bjj5", "t": "@alexia_rmq @feh_bjj6 @___icaro09._", "h": "2026-11-26T01:19:44+0000"}, {"u": "vittor.henrique_bjj", "t": "@arydsaints @felipemafrabjj @rhaelbjj", "h": "2026-11-26T00:09:06+0000"}, {"u": "jehweigsding", "t": "@david.patrickcr @larissa_manzan @rafaas.silva", "h": "2026-11-26T00:03:05+0000"}, {"u": "maurosoares.bjj", "t": "@isabela.cls @mel.portella @maycontrajanojj", "h": "2026-11-25T23:46:27+0000"}, {"u": "david.patrickcr", "t": "@bbrunov_  @jhonygregory @bjjgrowth", "h": "2026-11-25T23:36:59+0000"}, {"u": "arydsaints", "t": "@vittor.henrique_bjj @murilo_damitis @pitukabjj", "h": "2026-11-25T23:16:32+0000"}, {"u": "arydsaints", "t": "@maariobrumm @felipemafrabjj @vittor.henrique_bjj", "h": "2026-11-25T23:16:18+0000"}, {"u": "feh_bjj6", "t": "@alexia_rmq \n@___icaro09._ @bolinho_bjj5", "h": "2026-11-25T22:58:18+0000"}, {"u": "buga_jj", "t": "@••• @tmtarcisiojiu @oliveiramarques233 @arabebjj", "h": "2026-11-25T21:46:12+0000"}, {"u": "hugo.natividade", "t": "@bielzincl @o.vsquina @arthuritabaiana", "h": "2026-11-25T19:11:31+0000"}, {"u": "hugo.natividade", "t": "@breiadealmeida @iagolc20 @caio_oliveira.l", "h": "2026-11-25T19:11:11+0000"}, {"u": "hugo.natividade", "t": "@patricksemir @joaov.rosa35 @leo.natividade", "h": "2026-11-25T19:10:57+0000"}, {"u": "pbatistabjj", "t": "@raguinarbarbosa @mapogo_brothers_jiujitsu @muvi_mente @caio.mapogo_", "h": "2026-11-25T17:03:32+0000"}, {"u": "mandelli.mma_01", "t": "@bouanni.mma @••• @aalexandresiqueira", "h": "2026-11-25T16:20:20+0000"}, {"u": "jandersoncardoso_mma", "t": "@___franciscoo7 @nunesvx__ @linocardoss__", "h": "2026-11-25T13:06:05+0000"}];
+const COLETA = "27/11/2026 16:33";
+
+const porPerfil = {};
+DADOS.forEach(c => { (porPerfil[c.u] = porPerfil[c.u] || []).push(c); });
+const perfis = Object.keys(porPerfil).sort((a, b) => porPerfil[b].length - porPerfil[a].length || a.localeCompare(b));
+
+const $ = id => document.getElementById(id);
+$("n-chances").textContent = DADOS.length;
+$("n-perfis").textContent = perfis.length;
+$("rodape").textContent = "Comentários lidos do post em " + COLETA + " (horário de Brasília).";
+
+function horaBr(iso) {
+  const d = new Date(iso.replace(/\+0000$/, "Z"));
+  return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+const sorteados = [];
+
+function desenharLista() {
+  $("lista").innerHTML = "";
+  perfis.forEach(u => {
+    const n = porPerfil[u].length;
+    const el = document.createElement("div");
+    el.className = "part" + (sorteados.some(s => s.u === u) ? " ganhou" : "");
+    const a = document.createElement("span"); a.textContent = "@" + u;
+    const b = document.createElement("span"); b.className = "ch"; b.textContent = n + (n > 1 ? " chances" : " chance");
+    el.append(a, b);
+    $("lista").append(el);
+  });
+}
+
+function desenharResultado() {
+  const r = $("resultado");
+  r.innerHTML = "";
+  if (!sorteados.length) { r.innerHTML = '<div class="res-vazio">Nenhum sorteado ainda.</div>'; return; }
+  sorteados.forEach((s, i) => {
+    const el = document.createElement("div");
+    el.className = "res-item" + (i === 0 ? " ganhador" : "");
+    const p = document.createElement("span"); p.className = "pos"; p.textContent = i === 0 ? "Ganhador" : (i === 1 ? "Reserva" : i + "º reserva");
+    const u = document.createElement("span"); u.className = "user"; u.textContent = "@" + s.u;
+    el.append(p, u);
+    r.append(el);
+  });
+}
+
+function aleatorio(max) {
+  const lim = Math.floor(0x100000000 / max) * max;
+  const a = new Uint32Array(1);
+  do { crypto.getRandomValues(a); } while (a[0] >= lim);
+  return a[0] % max;
+}
+
+const lento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function sortear() {
+  const fora = new Set(sorteados.map(s => s.u));
+  const urna = DADOS.filter(c => !fora.has(c.u));
+  if (!urna.length) return;
+  const escolhido = urna[aleatorio(urna.length)];
+
+  $("btn-sortear").disabled = true;
+  $("btn-reiniciar").hidden = true;
+  $("estado").textContent = "Sorteando"; $("estado").classList.add("vivo");
+  $("coment").textContent = "";
+  const nome = $("nome");
+  nome.className = "nome";
+
+  const passos = lento ? 1 : 34;
+  let i = 0;
+  function rodar() {
+    if (i < passos - 1) {
+      nome.textContent = "@" + urna[aleatorio(urna.length)].u;
+      i++;
+      setTimeout(rodar, 40 + Math.pow(i / passos, 3) * 380);
+      return;
+    }
+    nome.textContent = "@" + escolhido.u;
+    nome.className = "nome final";
+    $("coment").innerHTML = "";
+    const t = document.createElement("span"); t.textContent = "“" + escolhido.t + "”";
+    const q = document.createElement("span"); q.className = "quando"; q.textContent = "comentado em " + horaBr(escolhido.h);
+    $("coment").append(t, q);
+    sorteados.push(escolhido);
+    $("estado").textContent = sorteados.length === 1 ? "Ganhador" : "Reserva";
+    desenharResultado(); desenharLista();
+    const resta = DADOS.some(c => !sorteados.some(s => s.u === c.u));
+    $("btn-sortear").textContent = "Sortear reserva";
+    $("btn-sortear").disabled = !resta;
+    $("vez").textContent = "Próximo: " + (sorteados.length === 1 ? "reserva" : (sorteados.length) + "º reserva");
+    $("btn-reiniciar").hidden = false;
+  }
+  rodar();
+}
+
+$("btn-sortear").addEventListener("click", sortear);
+$("btn-reiniciar").addEventListener("click", () => {
+  sorteados.length = 0;
+  $("nome").className = "nome vazio"; $("nome").textContent = "Quem leva os ingressos?";
+  $("coment").textContent = "";
+  $("estado").textContent = "Pronto para sortear"; $("estado").classList.remove("vivo");
+  $("vez").textContent = "Sorteio do ganhador";
+  $("btn-sortear").textContent = "Sortear ganhador"; $("btn-sortear").disabled = false;
+  $("btn-reiniciar").hidden = true;
+  desenharResultado(); desenharLista();
+});
+
+desenharLista();
+</script>
+
+</body>
+</html>
